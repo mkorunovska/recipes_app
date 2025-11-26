@@ -1,6 +1,11 @@
-# recipes_app
+# Recipes Application
 
 A new Flutter project.
+
+## Application Demo
+
+https://github.com/user-attachments/assets/84400d86-d274-410a-922f-673655f48eba
+
 
 ## Getting Started
 
