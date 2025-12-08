@@ -12,13 +12,15 @@ class MealsPage extends StatefulWidget {
 }
 
 class _MealsPageState extends State<MealsPage> {
-
   late final List<Meal> _meal;
   late Category _category;
   List<Meal> _filteredMeal = [];
+  List<Meal> _favouriteMeals = [];
+
   bool _isLoading = true;
   bool _isSearching = false;
   String _searchQuery = '';
+
   final ApiService _apiService = ApiService();
   final TextEditingController _searchController = TextEditingController();
 
@@ -28,9 +30,20 @@ class _MealsPageState extends State<MealsPage> {
     super.didChangeDependencies();
     if (!_initialized) {
       _category = ModalRoute.of(context)!.settings.arguments as Category;
-      _loadMealList(n:14);
+      _loadMealList(n: 14);
       _initialized = true;
     }
+  }
+
+  void _toggleFavorite(Meal meal) {
+    setState(() {
+      final exists = _favouriteMeals.any((m) => m.id == meal.id);
+      if (exists) {
+        _favouriteMeals.removeWhere((m) => m.id == meal.id);
+      } else {
+        _favouriteMeals.add(meal);
+      }
+    });
   }
 
   @override
@@ -38,20 +51,28 @@ class _MealsPageState extends State<MealsPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          'Meals', 
-          style: TextStyle(
-            fontFamily: "Manrope", 
-            fontWeight: FontWeight.bold),
-          ),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadiusGeometry.circular(20)
-          ),
+          'Meals',
+          style: TextStyle(fontFamily: "Manrope", fontWeight: FontWeight.bold),
+        ),
+        toolbarHeight: 95,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadiusGeometry.circular(20),
+        ),
         elevation: 10,
+        actions: [
+          IconButton(
+            onPressed: (){
+              Navigator.pushNamed(context, "/favourites",
+              arguments: _favouriteMeals);
+            }, 
+            icon: const Icon(Icons.favorite))
+        ],
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : Column(
               children: [
+                SizedBox(height: 18,),
                 Padding(
                   padding: const EdgeInsets.all(12.0),
                   child: TextField(
@@ -78,11 +99,18 @@ class _MealsPageState extends State<MealsPage> {
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              const Icon(Icons.search_off, size: 64, color: Colors.grey),
+                              const Icon(
+                                Icons.search_off,
+                                size: 64,
+                                color: Colors.grey,
+                              ),
                               const SizedBox(height: 16),
                               const Text(
                                 'No Meal found',
-                                style: TextStyle(fontSize: 18, color: Colors.grey),
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  color: Colors.grey,
+                                ),
                               ),
                               const SizedBox(height: 8),
                               TextButton(
@@ -95,7 +123,9 @@ class _MealsPageState extends State<MealsPage> {
                                     ? const SizedBox(
                                         width: 20,
                                         height: 20,
-                                        child: CircularProgressIndicator(strokeWidth: 2),
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                        ),
                                       )
                                     : const Text('Search in API'),
                               ),
@@ -104,16 +134,19 @@ class _MealsPageState extends State<MealsPage> {
                         )
                       : Padding(
                           padding: EdgeInsets.symmetric(horizontal: 12),
-                          child: MealGrid(meal: _filteredMeal),
+                          child: MealGrid(
+                            meals: _filteredMeal,
+                            favoriteMeals: _favouriteMeals,
+                            toggleFavoriteStatus: _toggleFavorite,
+                          ),
                         ),
                 ),
               ],
             ),
     );
-
   }
 
-void _loadMealList({required int n}) async {
+  void _loadMealList({required int n}) async {
     final mealList = await _apiService.loadMealList(_category.name, n: n);
 
     setState(() {
@@ -130,8 +163,9 @@ void _loadMealList({required int n}) async {
         _filteredMeal = _meal;
       } else {
         _filteredMeal = _meal
-            .where((meal) =>
-                meal.name.toLowerCase().contains(query.toLowerCase()))
+            .where(
+              (meal) => meal.name.toLowerCase().contains(query.toLowerCase()),
+            )
             .toList();
       }
     });

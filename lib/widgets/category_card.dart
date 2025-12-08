@@ -3,12 +3,10 @@ import 'package:recipes_app/models/category_model.dart';
 
 class CategoryCard extends StatelessWidget {
   const CategoryCard({super.key, required this.category});
-
   final Category category;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context).textTheme;
     return GestureDetector(
       onTap: () {
         Navigator.pushNamed(context, "/meals", arguments: category);
@@ -16,24 +14,55 @@ class CategoryCard extends StatelessWidget {
       child: Card(
         color: const Color.fromARGB(255, 244, 235, 230),
         shape: RoundedRectangleBorder(
-          side: BorderSide(color: const Color.fromARGB(255, 232, 221, 207), width: 2),
+          side: BorderSide(
+            color: const Color.fromARGB(255, 244, 235, 230),
+            width: 2,
+          ),
           borderRadius: BorderRadius.circular(10),
         ),
         elevation: 6,
         child: Padding(
-          padding: const EdgeInsets.all(10.0),
-          child: Column(
+          padding: const EdgeInsets.all(8.0),
+          child: Row(
             children: [
-              Expanded(child: Image.network(category.image, scale: 1.2,)),
-              Divider(),
-              Text(
-                category.name, 
-                style: theme.titleMedium?.copyWith(fontFamily: "Manrope", fontWeight: FontWeight.bold)
+              ClipOval(
+                child: Image.network(
+                  category.image,
+                  height: 100,
+                  width: 100,
+                  fit: BoxFit.cover,
+                ),
               ),
-              Text(
-                category.description, 
-                style: theme.bodySmall?.copyWith(fontFamily: "Manrope", fontWeight: FontWeight.bold),
-                 overflow: TextOverflow.ellipsis,
+
+              SizedBox(width: 10),
+
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        category.name,
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(
+                              fontFamily: "Manrope",
+                              fontWeight: FontWeight.bold,
+                            ),
+                      ),
+                      Text(
+                        category.description,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          fontFamily: "Manrope",
+                          fontWeight: FontWeight.bold,
+                        ),
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ],
           ),
